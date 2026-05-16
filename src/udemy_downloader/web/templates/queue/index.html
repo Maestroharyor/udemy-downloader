@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Queue — udemy-downloader{% endblock %}
+{% block content %}
+<h1>Download queue</h1>
+<form method="post" action="/queue/run-once">
+  <button type="submit">Drain queue (synchronous)</button>
+  {% if processed is not none %}<small>(processed {{ processed }} items)</small>{% endif %}
+</form>
+
+{% if items %}
+  <table style="width: 100%; border-collapse: collapse;">
+    <thead><tr><th>#</th><th>Lecture</th><th>State</th><th>Last download</th><th>Error</th></tr></thead>
+    <tbody>
+    {% for item in items %}
+      <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.lecture_id }}</td>
+        <td><code>{{ item.state }}</code></td>
+        <td>{{ item.last_download_id or "—" }}</td>
+        <td>{{ item.error_message or "" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>Queue is empty. Enqueue a lecture, section, or whole course from the course detail page.</p>
+{% endif %}
+{% endblock %}

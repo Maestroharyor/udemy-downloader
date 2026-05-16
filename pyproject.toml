@@ -1,0 +1,233 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "udemy-downloader"
+version = "0.1.0"
+description = "Local-first offline manager for Udemy courses you have legitimately enrolled in (purchased + Personal Plan)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Personal use only — see README" }
+authors = [{ name = "maestro" }]
+keywords = ["udemy", "offline", "personal", "fastapi", "htmx"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Web Environment",
+    "Framework :: FastAPI",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Video",
+]
+
+dependencies = [
+    "fastapi>=0.115,<0.116",
+    "uvicorn[standard]>=0.32,<0.33",
+    "jinja2>=3.1,<4",
+    "python-multipart>=0.0.12",
+    "pydantic>=2.9,<3",
+    "pydantic-settings>=2.6,<3",
+    "sqlalchemy[asyncio]>=2.0.36,<2.1",
+    "aiosqlite>=0.20,<0.21",
+    "alembic>=1.14,<2",
+    # All HTTP via plain httpx — honest client per spec §11.6, no TLS impersonation.
+    # If Udemy blocks honest clients on a given endpoint, the diagnostics page reports
+    # the block. We do NOT add curl_cffi or any other browser-TLS impersonation as a
+    # workaround — that would require rewriting §11.6 first.
+    "httpx>=0.27,<0.28",
+    "m3u8>=6.0,<7",
+    "cryptography>=43,<44",
+    "structlog>=24.4,<25",
+    "sse-starlette>=2.1,<3",
+    "anyio>=4.6,<5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9",
+    "pytest-asyncio>=0.24,<0.25",
+    "pytest-cov>=5",
+    "respx>=0.21",
+    "ruff>=0.7",
+    "mypy>=1.13",
+    "import-linter>=2.0",
+]
+
+[project.scripts]
+udemy-downloader = "udemy_downloader.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+udemy_downloader = [
+    "web/templates/**/*.html",
+    "web/static/**/*",
+    "providers/udemy/endpoint_registry.json",
+]
+
+# ---------------------------------------------------------------------------
+# Ruff
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# Curated set, not the kitchen sink. Add as we hit real issues.
+select = [
+    "E",   # pycodestyle
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific
+    "ASYNC", # flake8-async
+    "PIE", # flake8-pie
+]
+ignore = [
+    "E501",  # line length handled by formatter
+    "B008",  # FastAPI uses Depends() in defaults legitimately
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["B011"]  # asserts in tests
+
+# ---------------------------------------------------------------------------
+# mypy
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+disallow_untyped_decorators = false  # FastAPI/pytest decorators
+
+[[tool.mypy.overrides]]
+module = ["m3u8.*", "sse_starlette.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--showlocals",
+]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "integration: integration tests (DB, filesystem, multi-component)",
+    "e2e: end-to-end tests through MockProvider with cassettes",
+    "manual_smoke: manual smoke tests against live Udemy (skipped in CI)",
+]
+
+[tool.coverage.run]
+source = ["src/udemy_downloader"]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "\\.\\.\\.",
+]
+
+# ---------------------------------------------------------------------------
+# import-linter — enforces spec §5 layered dependency rules.
+# Fails CI on violations. Layers are listed top-to-bottom; higher layers
+# may import from lower layers, never the reverse.
+# ---------------------------------------------------------------------------
+[tool.importlinter]
+root_package = "udemy_downloader"
+
+[[tool.importlinter.contracts]]
+name = "Layered architecture (spec §5)"
+type = "layers"
+layers = [
+    "udemy_downloader.web",
+    "udemy_downloader.engine",
+    "udemy_downloader.services",
+    "udemy_downloader.providers | udemy_downloader.db",
+    "udemy_downloader.state | udemy_downloader.crypto | udemy_downloader.config",
+    "udemy_downloader.events",
+    "udemy_downloader.dtos | udemy_downloader.utils",
+]
+
+[[tool.importlinter.contracts]]
+name = "Adapters never touch repositories or services (spec §5)"
+type = "forbidden"
+source_modules = ["udemy_downloader.providers"]
+forbidden_modules = [
+    "udemy_downloader.db.repositories",
+    "udemy_downloader.services",
+    "udemy_downloader.web",
+]
+
+[[tool.importlinter.contracts]]
+name = "Repositories never reach into services or adapters (spec §5)"
+type = "forbidden"
+source_modules = ["udemy_downloader.db.repositories"]
+forbidden_modules = [
+    "udemy_downloader.services",
+    "udemy_downloader.providers",
+    "udemy_downloader.web",
+    "udemy_downloader.engine",
+]
+
+[[tool.importlinter.contracts]]
+name = "Workers go through services, never repositories or adapters directly (spec §5)"
+type = "forbidden"
+source_modules = ["udemy_downloader.engine"]
+forbidden_modules = [
+    "udemy_downloader.db.repositories",
+    "udemy_downloader.providers.udemy",
+    "udemy_downloader.providers.mock",
+    "udemy_downloader.web",
+]
+# `engine` may depend on services; services may depend on repos. Without this,
+# the transitive engine→services→repos chain is flagged. The intent of §5 is
+# only that engine doesn't import repos *directly* — which this contract
+# enforces by checking direct imports.
+allow_indirect_imports = "true"
+
+[[tool.importlinter.contracts]]
+name = "Event bus is pure transport; only depends on DTOs"
+type = "forbidden"
+source_modules = ["udemy_downloader.events"]
+forbidden_modules = [
+    "udemy_downloader.db",
+    "udemy_downloader.providers",
+    "udemy_downloader.services",
+    "udemy_downloader.engine",
+    "udemy_downloader.web",
+    "udemy_downloader.state",
+]
+
+[[tool.importlinter.contracts]]
+name = "DTOs depend on stdlib only"
+type = "forbidden"
+source_modules = ["udemy_downloader.dtos"]
+forbidden_modules = [
+    "udemy_downloader.config",
+    "udemy_downloader.db",
+    "udemy_downloader.providers",
+    "udemy_downloader.services",
+    "udemy_downloader.engine",
+    "udemy_downloader.web",
+    "udemy_downloader.events",
+    "udemy_downloader.state",
+]

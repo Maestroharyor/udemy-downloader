@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "url_pattern": "^https://www\\.udemy\\.com/api-2\\.0/courses/2001/(cached-subscriber-curriculum-items|subscriber-curriculum-items)/.*",
+    "match": "regex"
+  },
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "body_inline": "{\"count\": 2, \"results\": [{\"_class\": \"chapter\", \"id\": 1, \"title\": \"DRM Section\", \"object_index\": 1}, {\"_class\": \"lecture\", \"id\": 2010, \"title\": \"DRM Lecture\", \"object_index\": 1, \"asset\": {\"asset_type\": \"Video\", \"length\": 300}}]}"
+  }
+}

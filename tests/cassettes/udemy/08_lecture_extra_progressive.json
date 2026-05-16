@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "url_pattern": "^https://www\\.udemy\\.com/api-2\\.0/users/me/subscribed-courses/1001/lectures/12/.*",
+    "match": "regex"
+  },
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "body_inline": "{\"id\": 12, \"title\": \"Setup tools\", \"asset\": {\"asset_type\": \"Video\", \"length\": 420, \"course_is_drmed\": false, \"media_sources\": [], \"stream_urls\": {\"Video\": [{\"type\": \"video/mp4\", \"label\": \"720\", \"file\": \"https://cdn.example.com/v/setup-720.mp4\"}]}, \"captions\": []}, \"supplementary_assets\": []}"
+  }
+}

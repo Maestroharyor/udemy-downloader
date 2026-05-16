@@ -1,0 +1,30 @@
+{
+  "count": 2,
+  "next": null,
+  "results": [
+    {
+      "course": {
+        "id": 1002,
+        "title": "Shared Course (also in subscription)",
+        "url": "/course/shared-course/",
+        "image_240x135": "https://img.example.com/240/1002.jpg",
+        "image_480x270": "https://img.example.com/480/1002.jpg",
+        "completion_ratio": 0.2,
+        "num_lectures": 10,
+        "visible_instructors": [{"display_name": "Bob"}]
+      }
+    },
+    {
+      "course": {
+        "id": 2001,
+        "title": "Personal Plan Only Course",
+        "url": "/course/personal-plan-only/",
+        "image_240x135": "https://img.example.com/240/2001.jpg",
+        "image_480x270": "https://img.example.com/480/2001.jpg",
+        "completion_ratio": 0.0,
+        "num_lectures": 40,
+        "visible_instructors": [{"display_name": "Carol"}]
+      }
+    }
+  ]
+}

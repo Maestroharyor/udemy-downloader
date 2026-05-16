@@ -1,0 +1,40 @@
+# Compose file for udemy-downloader.
+#
+# Usage:
+#   docker compose up -d           # start in background
+#   docker compose logs -f         # tail logs
+#   docker compose down            # stop (storage persists)
+#   docker compose build --no-cache && docker compose up -d   # rebuild after code changes
+#
+# Storage portability: everything the app owns lives under `./storage/`,
+# bind-mounted into the container. Move that directory to another machine
+# (with the keyfile, mode 0600) to take your session, downloads, and
+# Widevine keystore with you.
+
+services:
+  udemy-downloader:
+    build: .
+    container_name: udemy-downloader
+    ports:
+      # Host:container. Bind to 127.0.0.1 by default so the service is only
+      # reachable from this machine. Switch to "0.0.0.0:8000:8000" or
+      # "8000:8000" to expose on the LAN.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # All app state lives here: SQLite DB, encrypted session, keystore,
+      # downloaded videos, temp scratch. Survives `compose down` + rebuilds.
+      - ./storage:/app/storage
+    environment:
+      # Defaults that match the Dockerfile; override here as needed.
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+      STORAGE_ROOT: /app/storage
+      PROVIDER_MODE: live
+      APP_LOG_LEVEL: INFO
+      DOWNLOAD_WORKERS: 3
+      SEGMENT_CONCURRENCY: 4
+      # Uncomment if you want a specific FFmpeg or mp4decrypt path
+      # (defaults: detected via shutil.which inside the container).
+      # FFMPEG_PATH: /usr/bin/ffmpeg
+      # MP4DECRYPT_PATH: /usr/local/bin/mp4decrypt
+    restart: unless-stopped

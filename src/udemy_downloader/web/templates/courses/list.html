@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Courses — udemy-downloader{% endblock %}
+{% block content %}
+<h1>Courses</h1>
+<form method="post" action="/courses/refresh" style="margin-bottom: 1rem;">
+  <button type="submit">Refresh from Udemy</button>
+  {% if refresh_count is not none %}<small>(refreshed {{ refresh_count }} courses)</small>{% endif %}
+</form>
+
+{% if courses %}
+  <ul>
+    {% for course in courses %}
+      <li>
+        <strong><a href="/courses/{{ course.id }}">{{ course.title }}</a></strong>
+        <small>
+          — {{ course.instructor or "—" }}
+          ({{ course.lecture_count or 0 }} lectures,
+          <code>{{ course.enrollment_kind }}</code>)
+        </small>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No courses yet. <a href="/auth">Import a session</a> and refresh.</p>
+{% endif %}
+{% endblock %}

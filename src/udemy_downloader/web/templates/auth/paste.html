@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Auth — udemy-downloader{% endblock %}
+{% block content %}
+<h1>Authenticate</h1>
+<p>Paste your <code>access_token</code> from DevTools (Application &rarr; Cookies &rarr; udemy.com).</p>
+
+<form method="post" action="/auth">
+  <label>
+    access_token
+    <input type="password" name="access_token" required style="width: 100%;">
+  </label>
+  <button type="submit">Validate &amp; save</button>
+</form>
+
+{% if result %}
+  {% if result.ok %}
+    <p style="color: green;">Saved (session #{{ result.session_id }}). <a href="/courses">Browse catalog &rarr;</a></p>
+  {% else %}
+    <p style="color: red;">Validation failed: <code>{{ result.reason }}</code></p>
+  {% endif %}
+{% endif %}
+
+<h2>Active sessions</h2>
+{% if sessions %}
+  <ul>
+    {% for s in sessions %}
+      <li>
+        Session #{{ s.id }} ({{ s.account_email or "no email" }}, state: <code>{{ s.state }}</code>)
+        <form method="post" action="/auth/{{ s.id }}/delete" style="display:inline;">
+          <button type="submit">Delete</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p>No active sessions.</p>
+{% endif %}
+{% endblock %}

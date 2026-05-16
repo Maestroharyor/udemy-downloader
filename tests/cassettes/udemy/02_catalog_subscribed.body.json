@@ -1,0 +1,31 @@
+{
+  "count": 2,
+  "next": null,
+  "results": [
+    {
+      "id": 1001,
+      "title": "Bought Python Course",
+      "url": "/course/bought-python-course/",
+      "headline": "Learn Python",
+      "image_240x135": "https://img.example.com/240/1001.jpg",
+      "image_480x270": "https://img.example.com/480/1001.jpg",
+      "completion_ratio": 0.5,
+      "last_accessed_time": "2026-04-01T10:00:00Z",
+      "num_lectures": 25,
+      "content_info": "5 hours",
+      "visible_instructors": [{"display_name": "Alice"}]
+    },
+    {
+      "id": 1002,
+      "title": "Shared Course (also in subscription)",
+      "url": "/course/shared-course/",
+      "headline": "Shared",
+      "image_240x135": null,
+      "image_480x270": "https://img.example.com/480/1002.jpg",
+      "completion_ratio": 0.0,
+      "last_accessed_time": null,
+      "num_lectures": 10,
+      "visible_instructors": [{"display_name": "Bob"}]
+    }
+  ]
+}

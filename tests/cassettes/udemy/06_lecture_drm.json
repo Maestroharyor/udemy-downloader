@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "url_pattern": "^https://www\\.udemy\\.com/api-2\\.0/users/me/subscribed-courses/2001/lectures/.*",
+    "match": "regex"
+  },
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "body_inline": "{\"id\": 2010, \"title\": \"Personal Plan DRM Lecture\", \"asset\": {\"asset_type\": \"Video\", \"length\": 300, \"course_is_drmed\": true, \"media_license_token\": \"abc.def\", \"media_sources\": [{\"type\": \"application/dash+xml\", \"src\": \"https://cdn.example.com/v.mpd\"}], \"stream_urls\": {\"Video\": []}, \"captions\": []}, \"supplementary_assets\": []}"
+  }
+}

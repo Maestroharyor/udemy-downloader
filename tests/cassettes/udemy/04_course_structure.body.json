@@ -1,0 +1,35 @@
+{
+  "count": 6,
+  "results": [
+    {"_class": "chapter", "id": 1, "title": "Getting started", "object_index": 1},
+    {
+      "_class": "lecture",
+      "id": 11,
+      "title": "Welcome",
+      "object_index": 1,
+      "asset": {"asset_type": "Video", "length": 180}
+    },
+    {
+      "_class": "lecture",
+      "id": 12,
+      "title": "Setup tools",
+      "object_index": 2,
+      "asset": {"asset_type": "Video", "length": 420}
+    },
+    {"_class": "chapter", "id": 2, "title": "Foundations", "object_index": 2},
+    {
+      "_class": "lecture",
+      "id": 21,
+      "title": "Variables",
+      "object_index": 1,
+      "asset": {"asset_type": "Video", "length": 600}
+    },
+    {
+      "_class": "lecture",
+      "id": 22,
+      "title": "Loops",
+      "object_index": 2,
+      "asset": {"asset_type": "Video", "length": 720}
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "url_pattern": "^https://www\\.udemy\\.com/api-2\\.0/users/me/subscribed-courses/\\?.*page_size=1(?:&|$).*",
+    "match": "regex"
+  },
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "application/json"},
+    "body_inline": "{\"count\": 0, \"next\": null, \"results\": []}"
+  }
+}

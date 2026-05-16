@@ -1,0 +1,12 @@
+{
+  "request": {
+    "method": "GET",
+    "url_pattern": "^https://cdn\\.example\\.com/v/.*\\.mp4$",
+    "match": "regex"
+  },
+  "response": {
+    "status": 200,
+    "headers": {"content-type": "video/mp4"},
+    "body_file": "fake_video.bin"
+  }
+}

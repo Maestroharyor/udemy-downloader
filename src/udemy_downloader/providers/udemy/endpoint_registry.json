@@ -1,0 +1,57 @@
+{
+  "udemy": {
+    "adapter_version": "1.0.0",
+    "endpoints": {
+      "catalog_subscribed": {
+        "url_template": "https://www.udemy.com/api-2.0/users/me/subscribed-courses/",
+        "method": "GET",
+        "query_params": {
+          "page_size": "100",
+          "ordering": "-last_accessed",
+          "fields[course]": "id,title,url,headline,visible_instructors,image_240x135,image_480x270,completion_ratio,last_accessed_time,num_lectures,content_info"
+        },
+        "response_parser": "v1",
+        "fallbacks": []
+      },
+      "catalog_subscription_enrollments": {
+        "url_template": "https://www.udemy.com/api-2.0/users/me/subscription-course-enrollments/",
+        "method": "GET",
+        "query_params": {
+          "page_size": "100"
+        },
+        "response_parser": "v1",
+        "fallbacks": []
+      },
+      "course_structure": {
+        "url_template": "https://www.udemy.com/api-2.0/courses/{course_id}/cached-subscriber-curriculum-items/",
+        "method": "GET",
+        "query_params": {
+          "page_size": "200",
+          "fields[lecture]": "id,title,object_index,asset,supplementary_assets",
+          "fields[chapter]": "id,title,object_index",
+          "fields[asset]": "asset_type,length,filename"
+        },
+        "response_parser": "v1",
+        "fallbacks": ["course_structure_legacy"]
+      },
+      "course_structure_legacy": {
+        "url_template": "https://www.udemy.com/api-2.0/courses/{course_id}/subscriber-curriculum-items/",
+        "method": "GET",
+        "query_params": {},
+        "response_parser": "v1",
+        "fallbacks": []
+      },
+      "lecture_detail": {
+        "url_template": "https://www.udemy.com/api-2.0/users/me/subscribed-courses/{course_id}/lectures/{lecture_id}/",
+        "method": "GET",
+        "query_params": {
+          "fields[lecture]": "asset,supplementary_assets,view_html,title",
+          "fields[asset]": "asset_type,length,media_license_token,course_is_drmed,media_sources,captions,thumbnail_sprite,slides,slide_urls,download_urls,external_url,filename,body,stream_urls",
+          "fields[course]": "id,title,published_title,locale"
+        },
+        "response_parser": "v1",
+        "fallbacks": []
+      }
+    }
+  }
+}

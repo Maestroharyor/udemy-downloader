@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}udemy-downloader{% endblock %}</title>
+  <style>
+    /* M1.1 placeholder; Tailwind build pipeline lands later. */
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    code { background: #f3f4f6; padding: 0.1em 0.3em; border-radius: 3px; }
+    .badge { display: inline-block; padding: 0.15em 0.5em; border-radius: 0.25rem; background: #fef3c7; color: #92400e; font-size: 0.85em; }
+  </style>
+</head>
+<body>
+  <header><strong>udemy-downloader</strong> <small>v{{ version }}</small></header>
+  <hr>
+  {% block content %}{% endblock %}
+</body>
+</html>

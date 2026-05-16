@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} — udemy-downloader{% endblock %}
+{% block content %}
+<p><a href="/courses">&larr; back</a></p>
+<h1>{{ course.title }}</h1>
+<p>{{ course.instructor or "—" }} · <code>{{ course.enrollment_kind }}</code></p>
+
+<div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+  <form method="post" action="/courses/{{ course.id }}/refresh">
+    <button type="submit">Refresh structure</button>
+  </form>
+  <form method="post" action="/queue/course/{{ course.id }}">
+    <button type="submit"><strong>Enqueue whole course</strong></button>
+  </form>
+  <a href="/queue" style="align-self:center;">View queue &rarr;</a>
+</div>
+
+{% if course.enrollment_kind == "subscription" %}
+<p style="background:#fef3c7; padding:0.5rem 0.75rem; border-radius:4px; font-size:0.9em;">
+  <strong>Heads-up:</strong> Personal Plan subscription courses are typically Widevine-DRM-protected.
+  Most lectures will be detected and shown as <em>Stream-only</em> with no file produced.
+  See the official Udemy mobile app for offline access to those.
+</p>
+{% endif %}
+
+{% if course.sections %}
+  {% for section in course.sections %}
+    <div style="display:flex; align-items:baseline; gap:0.5rem; margin-top:1.5rem;">
+      <h3 style="margin:0;">{{ section.position }}. {{ section.title }}</h3>
+      <form method="post" action="/queue/section/{{ section.id }}">
+        <button type="submit" style="font-size:0.85em;">Enqueue section</button>
+      </form>
+    </div>
+    {% if section.lectures %}
+      <ul>
+        {% for lec in section.lectures %}
+          <li>
+            {{ lec.position }}. {{ lec.title }}
+            {% if lec.duration_seconds %}
+              <small>({{ "%.0f"|format(lec.duration_seconds / 60) }} min)</small>
+            {% endif %}
+            {% set badge = badge_text_for(lec.drm_status) %}
+            {% if badge %}
+              {% include "partials/_drm_badge.html" %}
+            {% endif %}
+            <form method="post" action="/queue/lecture/{{ lec.id }}" style="display:inline;">
+              <button type="submit" style="font-size:0.8em; padding:0.1em 0.4em;">queue</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endfor %}
+{% else %}
+  <p>Structure not loaded yet — click "Refresh structure".</p>
+{% endif %}
+{% endblock %}
